@@ -26,6 +26,10 @@ func run() error {
 
 	var pubdates []string
 	for _, ent := range dirents {
+		if ent.IsDir() {
+			continue
+		}
+
 		var pubdate, name, subtitle, tags string
 		name = ent.Name()
 		contents, err := os.ReadFile(path.Join(*postPath, name))
