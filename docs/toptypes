@@ -1,0 +1,40 @@
+# toptypes: prefer top-level types over nested ones
+
+I generally find code with nested types harder to understand than code where the types are top-level.
+
+Take this contrived C++ example:
+
+```
+class Employee {
+public:
+  struct Date { int year, month, day; };
+  Date join_date() const { return join_date_; }
+
+private:
+  Date join_date_;
+};
+```
+
+Here `Date` is defined inside `Employee` instead of as its own top-level concept.
+So the full name is actually `Employee::Date`.
+
+I only noticed how hard these nested types are to work with after using Go for a while and then coming back to C++.
+In Go, if you need a named public type, then you need to create it at the top level (similarly to C).
+But creating a new exported type in Go should give you pause.
+Many Go linters will yell at you to document the type.
+This is good: every new public abstraction you create requires deliberation.
+The extra documentation requirement makes top-level types feel strong and purposeful.
+And I can look up the documentation simply with `go doc packagename.TypeName`.
+By contrast, nested types like `Employee::Date` often feel weak, hard to find, and underdocumented.
+
+`Employee::Date` is an easy case because dates obviously aren't specific to employees.
+But I feel the same about types that do belong to their parent, like `Employee::Status` or `Foo::Options`.
+I don't mind that the top-level names become `EmployeeStatus` and `FooOptions`.
+They are easier to grep for: inside the class, `Employee::Status` is just `Status`, but `EmployeeStatus` is spelled the same everywhere.
+And the name tells you what the type represents wherever you see it.
+
+Avoid nesting public types, even if your language allows it, and your code will become easier to navigate.
+If that leaves you with uncomfortably many small types, then that might be a signal that you need to redesign your abstractions.
+In that case, nesting was just hiding the problem.
+
+!pubdate 2027-01-11
